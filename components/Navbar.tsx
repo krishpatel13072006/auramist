@@ -2,12 +2,13 @@
 
 import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Play, AudioLines } from "lucide-react";
+import { Play, AudioLines, Menu, X } from "lucide-react";
 import Link from "next/link";
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
@@ -20,23 +21,26 @@ export default function Navbar() {
 
   useEffect(() => {
     // Initialize audio instance
-    audioRef.current = new Audio("/audio/auramist-theme.mp3");
-    audioRef.current.loop = true;
-    audioRef.current.volume = 0.5;
+    const audio = new Audio("/audio/auramist-theme.mp3");
+    audio.loop = true;
+    audio.volume = 0.5;
+    audioRef.current = audio;
 
-    // Autoplay attempt
-    const playAttempt = audioRef.current.play();
-    if (playAttempt !== undefined) {
-      playAttempt
+    // Autoplay attempt (browsers usually block this unless interacted)
+    const playPromise = audio.play();
+    if (playPromise !== undefined) {
+      playPromise
         .then(() => setIsPlaying(true))
-        .catch(() => setIsPlaying(false)); // usually fails un-interacted
+        .catch(() => {
+          // Auto-play was prevented by the browser. 
+          // We just leave isPlaying as false so the user can click play manually.
+          setIsPlaying(false);
+        });
     }
 
     return () => {
-      if (audioRef.current) {
-        audioRef.current.pause();
-        audioRef.current = null;
-      }
+      audio.pause();
+      audioRef.current = null;
     };
   }, []);
 
@@ -53,9 +57,9 @@ export default function Navbar() {
 
   return (
     <motion.header
-      initial={{ y: -100, opacity: 0 }}
+      initial={{ y: 0, opacity: 1 }}
       animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
+      transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
       className={`fixed top-0 left-0 w-full z-50 transition-all duration-500 ${
         scrolled ? "bg-black/40 backdrop-blur-md py-4" : "bg-transparent py-6"
       }`}
@@ -70,14 +74,23 @@ export default function Navbar() {
 
         {/* Navigation */}
         <nav className="hidden md:flex gap-8 items-center text-sm font-medium text-white/70">
-          <Link href="#scents" className="hover:text-white transition-colors">Scents</Link>
-          <Link href="#philosophy" className="hover:text-white transition-colors">Philosophy</Link>
-          <Link href="#sustainability" className="hover:text-white transition-colors">Sustainability</Link>
-          <Link href="#boutique" className="hover:text-white transition-colors">Boutique</Link>
+          <Link href="/#scents" className="hover:text-white transition-colors">Scents</Link>
+          <Link href="/#philosophy" className="hover:text-white transition-colors">Philosophy</Link>
+          <Link href="/#sustainability" className="hover:text-white transition-colors">Sustainability</Link>
+          <Link href="/#boutique" className="hover:text-white transition-colors">Boutique</Link>
         </nav>
 
+        {/* Mobile Menu Toggle */}
+        <button 
+          className="md:hidden text-white p-2"
+          onClick={() => setMenuOpen(!menuOpen)}
+          aria-label="Toggle menu"
+        >
+          {menuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+        </button>
+
         {/* Right Actions */}
-        <div className="flex items-center gap-6">
+        <div className="hidden md:flex items-center gap-6">
           <button
             onClick={toggleAudio}
             aria-label={isPlaying ? "Pause music" : "Play music"}
@@ -114,13 +127,60 @@ export default function Navbar() {
           </button>
           
           <Link
-            href="#discover"
+            href="/#scents"
             className="px-6 py-2.5 bg-white text-background font-semibold text-sm rounded-full hover:bg-white/90 transition-colors"
           >
             Discover
           </Link>
         </div>
       </div>
+
+      {/* Mobile Menu Overlay */}
+      <AnimatePresence>
+        {menuOpen && (
+          <motion.div
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -20 }}
+            className="absolute top-full left-0 w-full bg-black/95 backdrop-blur-xl border-t border-white/10 flex flex-col p-8 gap-6 md:hidden z-50"
+          >
+            {[
+              { name: "Scents", href: "/#scents" },
+              { name: "Philosophy", href: "/#philosophy" },
+              { name: "Sustainability", href: "/#sustainability" },
+              { name: "Boutique", href: "/#boutique" }
+            ].map((link) => (
+              <Link 
+                key={link.name} 
+                href={link.href} 
+                onClick={() => setMenuOpen(false)}
+                className="text-2xl font-bold text-white/80 hover:text-accent-gold transition-colors"
+              >
+                {link.name}
+              </Link>
+            ))}
+
+            <Link 
+              href="/#scents" 
+              onClick={() => setMenuOpen(false)}
+              className="mt-4 px-8 py-4 bg-white text-black text-center rounded-full font-bold text-lg"
+            >
+              Discover Collection
+            </Link>
+            
+            <div className="pt-6 border-t border-white/10 flex justify-between items-center">
+              <span className="text-white/40 text-sm uppercase tracking-widest">AuraMist Audio</span>
+              <button
+                onClick={toggleAudio}
+                className="flex items-center gap-3 text-accent-gold"
+              >
+                {isPlaying ? <AudioLines className="w-5 h-5" /> : <Play className="w-5 h-5" />}
+                <span className="font-bold">{isPlaying ? "NOW PLAYING" : "PLAY THEME"}</span>
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </motion.header>
   );
 }

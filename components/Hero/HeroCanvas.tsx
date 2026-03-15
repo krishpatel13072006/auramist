@@ -51,14 +51,12 @@ export default function HeroCanvas() {
     }
 
     function render() {
-      // Clear canvas
-      context!.clearRect(0, 0, canvas!.width, canvas!.height);
+      // Because we scaled the context by dpr, logical coordinates equal window coordinates
+      context!.clearRect(0, 0, window.innerWidth, window.innerHeight);
       
       const img = images[airpods.frame];
       if (!img || !img.complete || img.naturalWidth === 0) return;
 
-      // Draw image to fill canvas (cover bg)
-      // Note: we use window dimensions because we scaled the context by dpr
       const canvasWidth = window.innerWidth;
       const canvasHeight = window.innerHeight;
       
@@ -70,16 +68,21 @@ export default function HeroCanvas() {
       let offsetX = 0;
       let offsetY = 0;
 
+      // Cover logic
       if (canvasRatio > imgRatio) {
-        // Canvas is wider
+        // Canvas is wider than image
         drawHeight = canvasWidth / imgRatio;
         offsetY = (canvasHeight - drawHeight) / 2;
       } else {
-        // Canvas is taller
+        // Canvas is taller than image
         drawWidth = canvasHeight * imgRatio;
         offsetX = (canvasWidth - drawWidth) / 2;
       }
 
+      // To make it ultra-HD, we ensure image smoothing is enabled
+      context!.imageSmoothingEnabled = true;
+      context!.imageSmoothingQuality = "high";
+      
       context!.drawImage(img, offsetX, offsetY, drawWidth, drawHeight);
     }
 

@@ -63,16 +63,16 @@ export default function HeroTextOverlays() {
 
       <div className="fixed inset-0 pointer-events-none z-20 flex flex-col justify-between p-6 md:p-12 lg:p-16 h-[100vh]">
         {/* Top Row */}
-        <div className="flex justify-between items-start mt-24">
+        <div className="flex justify-between items-start mt-20 md:mt-24">
           {/* Top-Left */}
           <motion.div 
             style={{ opacity: tlOpacity, y: tlY }}
             className="max-w-md"
           >
-            <h1 className="text-4xl md:text-5xl lg:text-7xl font-extrabold tracking-tight text-white/90 drop-shadow-lg">
+            <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-7xl font-extrabold tracking-tight text-white/90 drop-shadow-lg">
               AuraMist.
               <br />
-              <span className="text-white/60 font-semibold text-3xl md:text-4xl lg:text-5xl">Your essence,<br/>defined.</span>
+              <span className="text-xl sm:text-2xl md:text-4xl lg:text-5xl text-white/60 font-semibold">Your essence,<br/>defined.</span>
             </h1>
           </motion.div>
 
