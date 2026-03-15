@@ -1,0 +1,27 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-background: #050505;
+  --color-foreground: #ffffff;
+  --color-accent-gold: #D4AF37;
+  --color-secondary-bg: #0A0A0C;
+  --font-sans: var(--font-outfit);
+}
+
+:root {
+  --hero-gradient: linear-gradient(135deg, #050505 0%, #2D004B 100%);
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+body {
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}

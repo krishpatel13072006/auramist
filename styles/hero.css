@@ -1,0 +1,16 @@
+/* Canvas optimizations and specific hero styles */
+.canvas-container {
+  /* Ensure image rendering is optimal */
+  image-rendering: -moz-crisp-edges;
+  image-rendering: -webkit-optimize-contrast;
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
+}
+
+/* Hide scrollbar for a seamless scrollytelling experience */
+::-webkit-scrollbar {
+  display: none;
+}
+html {
+  scrollbar-width: none;
+}
